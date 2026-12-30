@@ -53,7 +53,7 @@ impl Pose {
             },
             floor: floor as f32,
             trail: (area > side * side / 160)
-                .then(|| [sx as f32 / area as f32, sy as f32 / area as f32]),
+                .then_some([sx as f32 / area as f32, sy as f32 / area as f32]),
         }
     }
 
