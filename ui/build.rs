@@ -18,8 +18,13 @@ pub fn build(project: &Path, out: &Path) {
         "cargo:rerun-if-changed={}",
         project.join("../assets/locales").display()
     );
-    // OUT_DIR = <profile>/build/<package>/out。XAML はプロファイルを問わず Native AOT。
-    let profile = out.ancestors().nth(3).expect("Cargo profile directory");
+    // OUT_DIR は <profile>/build/ の下。build より下の階層数は Cargo の版で変わるため、名前で探す。
+    // XAML はプロファイルを問わず Native AOT。
+    let profile = out
+        .ancestors()
+        .find(|dir| dir.file_name().is_some_and(|name| name == "build"))
+        .and_then(Path::parent)
+        .expect("Cargo profile directory");
     let destination = profile.join("ui");
     // 既存の配布物・手元のファイルを混ぜないよう、この実行用の出力先を用意する。
     let published = out.join(format!("winui-{}", std::process::id()));
