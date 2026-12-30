@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RootNamespace>NatuPulse.Settings</RootNamespace>
+    <AssemblyName>natuPulse.Settings</AssemblyName>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <DotNetPatch>10.0.16</DotNetPatch>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>..\assets\icons\natupulse.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishAot>true</PublishAot>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Update="Microsoft.NETCore.App" RuntimeFrameworkVersion="$(DotNetPatch)" />
+    <KnownILCompilerPack Update="Microsoft.DotNet.ILCompiler" ILCompilerPackVersion="$(DotNetPatch)" />
+    <KnownILLinkPack Update="Microsoft.NET.ILLink.Tasks" ILLinkPackVersion="$(DotNetPatch)" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 実行ファイルにビルド環境の絶対パス（ユーザー名を含む）を残さず、PDB のファイル名だけを記録する。 -->
+    <LinkerArg Include="/PDBALTPATH:%25_PDB%25" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\assets\locales\ja.json" LogicalName="ja.json" />
+    <EmbeddedResource Include="..\assets\locales\en.json" LogicalName="en.json" />
+    <Content Include="..\assets\icons\natupulse.ico" Link="natupulse.ico" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="PublishXamlResources" AfterTargets="Publish">
+    <ItemGroup>
+      <UiResources Include="$(TargetDir)*.xbf;$(TargetDir)$(AssemblyName).pri" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UiResources)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+    <PropertyGroup>
+      <RuntimeDir>$(NuGetPackageRoot)microsoft.netcore.app.runtime.nativeaot.win-x64\$(DotNetPatch)</RuntimeDir>
+      <WASdk>$(NuGetPackageRoot)microsoft.windowsappsdk.runtime\2.7.2</WASdk>
+      <Notices>$(PublishDir)licenses\</Notices>
+    </PropertyGroup>
+    <Copy SourceFiles="$(RuntimeDir)\LICENSE.TXT" DestinationFiles="$(Notices)dotnet.txt" />
+    <Copy SourceFiles="$(RuntimeDir)\THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(Notices)dotnet-notices.txt" />
+    <Copy SourceFiles="$(WASdk)\license.txt" DestinationFiles="$(Notices)windows-app-sdk.txt" />
+    <Copy SourceFiles="$(WASdk)\NOTICE.txt" DestinationFiles="$(Notices)windows-app-sdk-notices.txt" />
+    <Copy SourceFiles="$(NuGetPackageRoot)microsoft.windowsappsdk.winui\2.7.2\NOTICE.txt" DestinationFiles="$(Notices)winui-notices.txt" />
+    <Copy SourceFiles="$(NuGetPackageRoot)microsoft.web.webview2\1.0.3719.77\LICENSE.txt" DestinationFiles="$(Notices)webview2.txt" />
+    <Copy SourceFiles="$(NuGetPackageRoot)microsoft.web.webview2\1.0.3719.77\NOTICE.txt" DestinationFiles="$(Notices)webview2-notices.txt" />
+  </Target>
+</Project>

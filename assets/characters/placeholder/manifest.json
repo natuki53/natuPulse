@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "id": "placeholder",
+  "name": {
+    "en": "Stick Figure",
+    "ja": "棒人間"
+  },
+  "rights_id": "placeholder",
+  "frames": [
+    "frames/run_00.png",
+    "frames/run_01.png",
+    "frames/run_02.png",
+    "frames/run_03.png",
+    "frames/run_04.png",
+    "frames/run_05.png",
+    "frames/run_06.png",
+    "frames/run_07.png"
+  ],
+  "walk_frames": [
+    "frames/walk_00.png",
+    "frames/walk_01.png",
+    "frames/walk_02.png",
+    "frames/walk_03.png",
+    "frames/walk_04.png",
+    "frames/walk_05.png",
+    "frames/walk_06.png",
+    "frames/walk_07.png"
+  ],
+  "jog_frames": [
+    [
+      "frames/jog_1_00.png",
+      "frames/jog_1_01.png",
+      "frames/jog_1_02.png",
+      "frames/jog_1_03.png",
+      "frames/jog_1_04.png",
+      "frames/jog_1_05.png",
+      "frames/jog_1_06.png",
+      "frames/jog_1_07.png"
+    ],
+    [
+      "frames/jog_2_00.png",
+      "frames/jog_2_01.png",
+      "frames/jog_2_02.png",
+      "frames/jog_2_03.png",
+      "frames/jog_2_04.png",
+      "frames/jog_2_05.png",
+      "frames/jog_2_06.png",
+      "frames/jog_2_07.png"
+    ],
+    [
+      "frames/jog_3_00.png",
+      "frames/jog_3_01.png",
+      "frames/jog_3_02.png",
+      "frames/jog_3_03.png",
+      "frames/jog_3_04.png",
+      "frames/jog_3_05.png",
+      "frames/jog_3_06.png",
+      "frames/jog_3_07.png"
+    ],
+    [
+      "frames/jog_4_00.png",
+      "frames/jog_4_01.png",
+      "frames/jog_4_02.png",
+      "frames/jog_4_03.png",
+      "frames/jog_4_04.png",
+      "frames/jog_4_05.png",
+      "frames/jog_4_06.png",
+      "frames/jog_4_07.png"
+    ],
+    [
+      "frames/jog_5_00.png",
+      "frames/jog_5_01.png",
+      "frames/jog_5_02.png",
+      "frames/jog_5_03.png",
+      "frames/jog_5_04.png",
+      "frames/jog_5_05.png",
+      "frames/jog_5_06.png",
+      "frames/jog_5_07.png"
+    ]
+  ],
+  "idle_frame": "frames/idle.png",
+  "tint": "auto",
+  "scaling": "smooth",
+  "speed_profile": "stride",
+  "frame_rate_scale": 1.25
+}

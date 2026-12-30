@@ -1,0 +1,22 @@
+/target/
+/dist/
+/ui/bin/
+/ui/obj/
+.vs/
+*.user
+*.suo
+*.wixpdb
+*.wixobj
+# 公開するパックだけを明示する。registry.local.json と制作中のパックは手元に残す。
+/assets/characters/*
+!/assets/characters/registry.json
+!/assets/characters/placeholder/
+!/assets/characters/milfy/
+
+# アバターの元データ（docs/CHARACTER_RIGHTS.md）
+*.vrca
+*.unitypackage
+*.fbx
+*.blend
+*.psd
+*.clip

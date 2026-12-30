@@ -1,0 +1,17 @@
+[package]
+name = "xtask"
+description = "Development tasks for natuPulse: placeholder asset generation, character rights checks and release staging"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+natupulse-core.workspace = true
+serde_json.workspace = true
+# 開発ツール専用（配布物には含まれない）。PNG 生成時の deflate 圧縮に使用。
+miniz_oxide = "0.9"
+# ミルフィの入稿画像の検証と、透過アニメーションの確認用 APNG の生成。
+png = "0.18"

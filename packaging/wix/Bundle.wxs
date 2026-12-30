@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  natuPulse の EXE セットアップ（WiX Burn バンドル）。中身は Package.wxs で作った MSI だけ。
+  ユーザー単位の MSI だけを含むため、管理者権限は要求しない。
+
+  拡張: WixToolset.Bal.wixext（標準のセットアップ画面）。
+  変数:
+    Version  … 製品バージョン（`-beta.1` などを含む）。
+    MsiPath  … 同梱する MSI のパス。
+    RepoRoot … リポジトリのルート。
+
+  UpgradeCode は今後も変更しないこと。
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle
+      Name="natuPulse"
+      Manufacturer="natuPulse"
+      Version="$(var.Version)"
+      UpgradeCode="{DD1D3008-6D14-4787-AC46-C1C7D2D6B979}"
+      IconSourceFile="$(var.RepoRoot)\assets\icons\natupulse.ico">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          Theme="rtfLicense"
+          LicenseFile="$(var.RepoRoot)\packaging\wix\License.rtf"
+          LogoFile="$(var.RepoRoot)\assets\icons\natupulse-64.png"
+          SuppressOptionsUI="yes"
+          ShowVersion="yes" />
+    </BootstrapperApplication>
+
+    <Chain>
+      <MsiPackage SourceFile="$(var.MsiPath)" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

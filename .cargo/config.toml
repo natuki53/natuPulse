@@ -1,0 +1,6 @@
+[alias]
+xtask = "run --quiet -p xtask --"
+
+# VC++ ランタイムの再頒布を不要にするため CRT を静的リンクする。
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

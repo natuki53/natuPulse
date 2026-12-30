@@ -1,0 +1,306 @@
+<Window
+    x:Class="NatuPulse.Settings.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:NatuPulse.Settings"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <Grid x:Name="Root" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+          RowDefinitions="*,Auto" KeyDown="RootKeyDown">
+        <Grid.Resources>
+            <x:Double x:Key="FieldWidth">250</x:Double>
+            <Style x:Key="RowAction" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Width" Value="{StaticResource FieldWidth}"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <Style x:Key="SupportAction" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="MinWidth" Value="128"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <DataTemplate x:Key="ChoiceText" x:DataType="x:String">
+                <TextBlock Text="{x:Bind}" TextTrimming="CharacterEllipsis" IsTextTrimmedChanged="ChoiceTextTrimmed"/>
+            </DataTemplate>
+            <Style x:Key="Choice" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
+                <Setter Property="Width" Value="{StaticResource FieldWidth}"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="ItemTemplate" Value="{StaticResource ChoiceText}"/>
+            </Style>
+            <x:Double x:Key="SettingsCardWrapThreshold">475</x:Double>
+            <x:Double x:Key="SettingsCardWrapNoIconThreshold">340</x:Double>
+            <DataTemplate x:Key="AboutEntry" x:DataType="local:AboutEntry">
+                <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="20">
+                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="20"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{x:Bind Description}" TextWrapping="Wrap"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12"/>
+                </Grid>
+            </DataTemplate>
+            <Style x:Key="AboutAction" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="ContentTemplate" Value="{StaticResource AboutEntry}"/>
+                <Setter Property="Padding" Value="18,12"/>
+                <Setter Property="MinHeight" Value="68"/>
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+            </Style>
+            <DataTemplate x:Key="ExternalLink" x:DataType="local:Link">
+                <HyperlinkButton NavigateUri="{x:Bind Destination}" Padding="0,4" HorizontalAlignment="Left"
+                                 AutomationProperties.Name="{x:Bind Label}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock Text="{x:Bind Label}" TextWrapping="Wrap"/>
+                        <FontIcon Grid.Column="1" Glyph="&#xE8A7;" FontSize="12"/>
+                    </Grid>
+                </HyperlinkButton>
+            </DataTemplate>
+            <DataTemplate x:Key="LicenseSection" x:DataType="local:Info">
+                <StackPanel Padding="14,12" Spacing="4" Margin="0,0,0,6"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{x:Bind Heading}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center"
+                                   AutomationProperties.HeadingLevel="Level2"/>
+                        <Border Grid.Column="1" Padding="8,2" CornerRadius="4" VerticalAlignment="Center"
+                                Visibility="{x:Bind HasDetail}"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </Border>
+                        <HyperlinkButton Grid.Column="2" Click="{x:Bind OpenPackLicense}" Padding="2,3"
+                                         AutomationProperties.Name="{x:Bind PackLabel}" Visibility="{x:Bind HasPackLicense}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE8A5;" FontSize="12"/>
+                                <TextBlock Text="LICENSE.md" Style="{StaticResource CaptionTextBlockStyle}"/>
+                            </StackPanel>
+                        </HyperlinkButton>
+                    </Grid>
+                    <TextBlock Text="{x:Bind Content}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                               Visibility="{x:Bind HasContent}"/>
+                    <ItemsControl ItemsSource="{x:Bind Links}" Visibility="{x:Bind HasLinks}"
+                                  ItemTemplate="{StaticResource ExternalLink}"/>
+                </StackPanel>
+            </DataTemplate>
+        </Grid.Resources>
+
+        <NavigationView x:Name="Navigation" PaneDisplayMode="Top" IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False" IsPaneToggleButtonVisible="False"
+                        IsPaneOpen="False" AlwaysShowHeader="False"
+                        IsTitleBarAutoPaddingEnabled="False" SelectionChanged="Navigate">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="GeneralTab" AutomationProperties.AutomationId="GeneralTab" />
+                <NavigationViewItem x:Name="CharacterTab" AutomationProperties.AutomationId="CharacterTab" />
+                <NavigationViewItem x:Name="DisplayTab" AutomationProperties.AutomationId="DisplayTab" />
+                <NavigationViewItem x:Name="AboutTab" AutomationProperties.AutomationId="AboutTab" />
+                <NavigationViewItem x:Name="SupportTab" AutomationProperties.AutomationId="SupportTab" />
+            </NavigationView.MenuItems>
+
+            <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Grid MaxWidth="900" Padding="20,16,20,20" HorizontalAlignment="Stretch">
+                    <StackPanel x:Name="GeneralPage" Spacing="4">
+                        <toolkit:SettingsCard x:Name="LanguageRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE774;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="LanguageChoice" AutomationProperties.AutomationId="Language" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="ThemeRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="ThemeChoice" AutomationProperties.AutomationId="Theme" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="StartupRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7E8;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="Startup" AutomationProperties.AutomationId="Startup" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="VrchatRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE769;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="PauseInVrchat" AutomationProperties.AutomationId="PauseInVrchat" IsOn="False"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="GameRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7FC;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="PauseInGame" AutomationProperties.AutomationId="PauseInGame" IsOn="False"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="IntervalRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE917;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="Interval" AutomationProperties.AutomationId="Interval" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="UpdatesRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE895;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="Updates" AutomationProperties.AutomationId="Updates" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="CheckRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE73E;"/></toolkit:SettingsCard.HeaderIcon>
+                            <Button x:Name="Check" Style="{StaticResource RowAction}" AutomationProperties.AutomationId="Check" Click="CheckUpdates" />
+                        </toolkit:SettingsCard>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CharacterPage" Visibility="Collapsed" Spacing="4">
+                        <Grid Padding="16,12" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto"
+                              ColumnSpacing="20" SizeChanged="PreviewSizeChanged"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                              BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}">
+                            <Image x:Name="PreviewAvatar" Width="128" Height="128" Stretch="Uniform"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   AutomationProperties.AutomationId="PreviewAvatar"/>
+                            <StackPanel x:Name="PreviewControls" Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock x:Name="PreviewTitle" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="PreviewValue" Grid.Column="1" TextAlignment="Right"
+                                               AutomationProperties.AutomationId="PreviewValue"
+                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                </Grid>
+                                <TextBlock x:Name="PreviewHint" TextWrapping="Wrap"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="0%" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
+                                    <Slider x:Name="PreviewLoad" Grid.Column="1" Minimum="0" Maximum="100"
+                                            StepFrequency="1" SmallChange="1" LargeChange="10"
+                                            VerticalAlignment="Center" IsThumbToolTipEnabled="False"
+                                            AutomationProperties.AutomationId="PreviewLoad"/>
+                                    <TextBlock Text="100%" Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}"
+                                               VerticalAlignment="Center"/>
+                                    <Button x:Name="PreviewReset" Grid.Column="3" Margin="4,0,0,0"
+                                            AutomationProperties.AutomationId="PreviewReset" Click="ResetPreview"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                        <toolkit:SettingsCard x:Name="CharacterRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE77B;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="Character" AutomationProperties.AutomationId="Character" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="MetricRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE9D9;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="Metric" AutomationProperties.AutomationId="Metric" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                    </StackPanel>
+
+                    <StackPanel x:Name="DisplayPage" Visibility="Collapsed" Spacing="4">
+                        <toolkit:SettingsCard x:Name="SizeRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE740;"/></toolkit:SettingsCard.HeaderIcon>
+                            <Grid Width="{StaticResource FieldWidth}" ColumnDefinitions="*,50,32" ColumnSpacing="8">
+                                <Slider x:Name="AvatarSize" VerticalAlignment="Center" IsThumbToolTipEnabled="False"
+                                        AutomationProperties.AutomationId="AvatarSize" />
+                                <TextBlock x:Name="SizeLabel" Grid.Column="1" TextAlignment="Right" VerticalAlignment="Center"/>
+                                <Button x:Name="SizeReset" Grid.Column="2" Width="32" Height="32" Padding="0"
+                                        AutomationProperties.AutomationId="SizeReset" Click="ResetSize"
+                                        Style="{StaticResource SubtleButtonStyle}">
+                                    <FontIcon Glyph="&#xE7A7;" FontSize="16"/>
+                                </Button>
+                            </Grid>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="PositionRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7F4;"/></toolkit:SettingsCard.HeaderIcon>
+                            <Button x:Name="Taskbar" Style="{StaticResource RowAction}" AutomationProperties.AutomationId="Taskbar" Click="OpenTaskbar">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock x:Name="TaskbarLabel" />
+                                    <FontIcon Glyph="&#xE8A7;" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                        </toolkit:SettingsCard>
+                        <StackPanel Padding="16,12" Spacing="4" Margin="0,8,0,0"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}">
+                            <TextBlock x:Name="MeasurementsTitle" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Name="MeasurementsHint" TextWrapping="Wrap"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                                  Margin="0,4,0,0" ColumnSpacing="12" SizeChanged="MeasurementsSizeChanged">
+                                <ToggleSwitch x:Name="MeasureCpu" AutomationProperties.AutomationId="MeasureCpu"/>
+                                <ToggleSwitch x:Name="MeasureGpu" AutomationProperties.AutomationId="MeasureGpu"/>
+                                <ToggleSwitch x:Name="MeasureRam" AutomationProperties.AutomationId="MeasureRam"/>
+                                <ToggleSwitch x:Name="MeasureVram" AutomationProperties.AutomationId="MeasureVram"/>
+                                <ToggleSwitch x:Name="MeasureNetwork" AutomationProperties.AutomationId="MeasureNetwork"/>
+                                <ToggleSwitch x:Name="MeasureStorage" AutomationProperties.AutomationId="MeasureStorage"/>
+                            </Grid>
+                        </StackPanel>
+                        <toolkit:SettingsCard x:Name="PanelStyleRow">
+                            <toolkit:SettingsCard.HeaderIcon>
+                                <PathIcon Data="M 0,0 H 2 V 16 H 20 V 18 H 0 Z M 4,11 L 9,6 L 13,9 L 19,2 L 20,4 L 13,12 L 9,9 L 5,13 Z"/>
+                            </toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="PanelStyle" AutomationProperties.AutomationId="PanelStyle" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="GpuRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7F4;"/></toolkit:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="Gpu" AutomationProperties.AutomationId="Gpu" Style="{StaticResource Choice}"/>
+                        </toolkit:SettingsCard>
+                    </StackPanel>
+
+                    <StackPanel x:Name="AboutPage" Visibility="Collapsed" Spacing="4">
+                        <Button x:Name="AboutRow" Style="{StaticResource AboutAction}" Click="ShowAbout"
+                                AutomationProperties.AutomationId="About"/>
+                        <TextBlock x:Name="LicensesHeading" Margin="4,20,4,6" TextWrapping="Wrap"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level1"/>
+                        <Button x:Name="AppLicenseRow" Style="{StaticResource AboutAction}" Click="ShowLicense"
+                                AutomationProperties.AutomationId="AppLicense"/>
+                        <Button x:Name="AvatarLicensesRow" Style="{StaticResource AboutAction}" Click="ShowLicense"
+                                AutomationProperties.AutomationId="AvatarLicenses"/>
+                        <Button x:Name="ThirdPartyRow" Style="{StaticResource AboutAction}" Click="ShowLicense"
+                                AutomationProperties.AutomationId="ThirdPartyLicenses"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SupportPage" Visibility="Collapsed" Spacing="4">
+                        <StackPanel Spacing="10" Margin="16,24,16,28" MaxWidth="430">
+                            <Grid Width="76" Height="76" HorizontalAlignment="Center">
+                                <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.12"/>
+                                <Path HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{ThemeResource AccentTextFillColorPrimaryBrush}" StrokeThickness="2.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Data="M 10,9 C 14,5 7,5 11,1 M 18,9 C 22,5 15,5 19,1 M 26,9 C 30,5 23,5 27,1
+                                            M 4,15 H 32 V 23 Q 32,34 21,34 H 15 Q 4,34 4,23 Z
+                                            M 32,17 H 35 A 5,5 0 0 1 35,27 H 32 M 2,39 H 34"/>
+                            </Grid>
+                            <TextBlock x:Name="SupportTitle" Style="{StaticResource SubtitleTextBlockStyle}"
+                                       TextAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SupportBody" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <toolkit:SettingsCard x:Name="BoothRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE719;"/></toolkit:SettingsCard.HeaderIcon>
+                            <Button x:Name="Booth" Style="{StaticResource SupportAction}" Click="OpenBooth"
+                                    AutomationProperties.AutomationId="Booth">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="BoothLabel"/>
+                                    <FontIcon x:Name="BoothExternal" Glyph="&#xE8A7;" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Name="SponsorsRow">
+                            <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xEB51;"/></toolkit:SettingsCard.HeaderIcon>
+                            <Button x:Name="Sponsors" Style="{StaticResource SupportAction}" Click="OpenSponsors"
+                                    AutomationProperties.AutomationId="Sponsors">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="SponsorsLabel"/>
+                                    <FontIcon x:Name="SponsorsExternal" Glyph="&#xE8A7;" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                        </toolkit:SettingsCard>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </NavigationView>
+
+        <Grid Grid.Row="1" MaxWidth="900" Padding="37,12,37,12" ColumnDefinitions="*,*" ColumnSpacing="12"
+              SizeChanged="FooterSizeChanged"
+              BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+            <Button x:Name="Pause" HorizontalAlignment="Left" Style="{StaticResource SubtleButtonStyle}"
+                    Click="TogglePause" AutomationProperties.AutomationId="Pause">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <FontIcon x:Name="PauseIcon" FontSize="14"/>
+                    <TextBlock x:Name="PauseLabel"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Dismiss" Grid.Column="1" HorizontalAlignment="Right"
+                    Click="DismissClick" AutomationProperties.AutomationId="Close"/>
+        </Grid>
+    </Grid>
+</Window>

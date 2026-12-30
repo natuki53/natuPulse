@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "entries": [
+    {
+      "group": "own",
+      "original_author": "natuPulse contributors",
+      "booth_url": null,
+      "terms": [],
+      "terms_version": null,
+      "terms_checked_on": null,
+      "guideline_url": null,
+      "derivative_permission": "granted",
+      "bundling_permission": "granted",
+      "commercial_and_donation_terms": "自作物。MIT License でソースコードと共に配布。",
+      "credit": "Stick Figure © natuPulse contributors (MIT License)",
+      "illustrator": "natuPulse contributors（crates/xtask/src/art.rs による手続き的生成）",
+      "status": "approved",
+      "evidence": "self-owned: crates/xtask/src/art.rs で生成した独自デザイン（既存キャラクター素材を参照していない）",
+      "self_owned": true,
+      "notes": "動作検証用の独自プレースホルダー。既存アバターとは無関係。",
+      "id": "placeholder",
+      "avatar_name": {
+        "en": "Stick Figure (natuPulse test character)",
+        "ja": "棒人間（natuPulse 動作検証用）"
+      }
+    },
+    {
+      "group": "A",
+      "original_author": "有坂みと",
+      "booth_url": "https://mk22.booth.pm/",
+      "terms": [
+        {
+          "label": "ミルフィ 利用規約",
+          "url": "https://drive.google.com/file/d/1YQ5MfqjJarzst3er1_DUrLo5Cv7Q8-FN/view"
+        }
+      ],
+      "terms_version": "1.00",
+      "terms_checked_on": "2026-12-30",
+      "guideline_url": null,
+      "derivative_permission": "allowed",
+      "bundling_permission": "granted",
+      "commercial_and_donation_terms": "個人による利用は営利・非営利を問わず許可（A）。商用利用ではクレジット「有坂みと @Mito_Arisaka」が必須、NFT での利用は禁止（特記事項）。",
+      "credit": "ミルフィ -Milfy- ©有坂みと @Mito_Arisaka（2D animation: natuPulse contributors, unofficial fan work）",
+      "illustrator": "natuPulse contributors（画像生成と作画による 2D アニメーション）",
+      "status": "approved",
+      "evidence": "ミルフィ利用規約 v1.00 個別条件 R（ソフトウェアへ組み込んでの配布：許可）、U（モチーフにした二次的著作物：営利・非営利を問わず配布を許可）。全文を 2026-12-30 に確認。",
+      "self_owned": false,
+      "notes": "同梱するのは 2D の二次的著作物の PNG だけで、3D モデル・テクスチャなどの本データは含まない（M・N の再配布禁止に該当するデータを置かないこと）。許諾は本データを正規に入手した者が対象（第1条・第2条）。条件は権利者の告知で変わり得るため、リリースごとに規約を再確認する（個別条件 7）。",
+      "id": "milfy",
+      "avatar_name": {
+        "en": "Milfy",
+        "ja": "ミルフィ"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["crates/natupulse-core", "crates/natupulse-monitor", "crates/natupulse-app", "crates/xtask"]
+default-members = ["crates/natupulse-core", "crates/natupulse-monitor", "crates/natupulse-app"]
+
+[workspace.package]
+version = "0.1.0-beta.1"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+authors = ["natuPulse contributors"]
+publish = false
+
+[workspace.dependencies]
+natupulse-core = { path = "crates/natupulse-core" }
+natupulse-monitor = { path = "crates/natupulse-monitor" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows = "0.101"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false

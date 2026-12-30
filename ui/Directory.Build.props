@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- ビルド生成物を Rust と同じ target の下にまとめる。 -->
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\target\winui\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\target\winui\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

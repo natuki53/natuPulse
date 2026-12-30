@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  natuPulse の MSI（ユーザー単位インストール・管理者権限不要）。
+
+  ビルド: scripts/build-release.ps1 を使う（WiX Toolset v5.0.2、.config/dotnet-tools.json で固定）。
+  変数:
+    Version   … 数字だけの製品バージョン（例 0.1.0）。MSI は `-beta.1` などを扱えないため、
+                Cargo のバージョンからプレリリース部分を除いて渡す。
+    RepoRoot  … リポジトリのルート（アイコンの参照に使う）。
+    StageDir  … `cargo xtask stage` で作った配布用フォルダー（承認済みキャラクターのみを含む）。
+
+  UpgradeCode は今後も変更しないこと（変更すると上書き更新できなくなる）。
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="natuPulse"
+      Manufacturer="natuPulse"
+      Version="$(var.Version)"
+      UpgradeCode="{8EB362AC-7A62-4D0C-992E-A50AE41766D5}"
+      Scope="perUser"
+      Compressed="yes"
+      Language="1033">
+
+    <SummaryInformation Description="natuPulse - lightweight tray performance monitor" />
+
+    <!-- 新しいバージョンでの上書き更新。同じバージョンの再インストールも許可する。
+         ベータ版から正式版への更新も、MSI では同じ番号どうしの更新になる。 -->
+    <MajorUpgrade
+        AllowSameVersionUpgrades="yes"
+        DowngradeErrorMessage="A newer version of natuPulse is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.RepoRoot)\assets\icons\natupulse.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPCONTACT" Value="natuPulse" />
+    <Property Id="ARPCOMMENTS" Value="Free, local-only, no telemetry." />
+
+    <!-- %LOCALAPPDATA%\Programs\natuPulse -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="natuPulse" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="natuPulse" Level="1">
+      <!-- 配布用フォルダーの全ファイル（exe・文書・承認済みキャラクター）。
+           ステージング済みかどうかの目印ファイルは含めない。 -->
+      <Files Directory="INSTALLFOLDER" Include="$(var.StageDir)\**">
+        <Exclude Files="$(var.StageDir)\.natupulse-stage" />
+      </Files>
+
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="{596A6D29-4ED8-4F2C-8CAD-C561326C798A}">
+        <Shortcut
+            Id="AppShortcut"
+            Name="natuPulse"
+            Description="Lightweight tray performance monitor"
+            Target="[INSTALLFOLDER]natuPulse.exe"
+            WorkingDirectory="INSTALLFOLDER" />
+        <!-- ユーザー単位のコンポーネントは HKCU のレジストリ値をキーパスにする。 -->
+        <RegistryValue Root="HKCU" Key="Software\natuPulse\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsDir" Directory="ProgramsDir" On="uninstall" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\natuPulse\Installer" Action="removeOnUninstall" />
+      </Component>
+    </Feature>
+
+    <!-- アンインストール時に自動実行の登録（HKCU\...\Run の natuPulse）を削除する。
+         アプリが設定画面から登録する値のため、MSI のコンポーネントでは管理していない。
+         natuPulse.exe 自身に後始末させ、この exe を指す登録だけを消す（別の場所の natuPulse の登録は残す）。 -->
+    <CustomAction Id="CleanupAutostart" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]natuPulse.exe&quot; --uninstall-cleanup" Execute="immediate" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="CleanupAutostart" After="InstallInitialize" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
