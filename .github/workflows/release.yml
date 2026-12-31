@@ -47,7 +47,8 @@ jobs:
         shell: pwsh
         run: |
           # v0.1.0-beta.1 のような版はプレリリースとして登録する。
-          $pre = if ("${{ github.ref_name }}" -like '*-*') { @('--prerelease') } else { @() }
+          # 全体を @() で囲む。囲まないと要素が 1 つの配列は文字列になり、@pre が 1 文字ずつに分かれる。
+          $pre = @(if ("${{ github.ref_name }}" -like '*-*') { '--prerelease' })
           gh release create "${{ github.ref_name }}" --draft --verify-tag @pre `
             --title "natuPulse ${{ github.ref_name }}" `
             --notes "Draft. Review the files and notes before publishing." `
